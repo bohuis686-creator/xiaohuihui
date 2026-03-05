@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>贪吃蛇游戏</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0f172a;
+        --panel: #111827;
+        --snake: #22c55e;
+        --food: #ef4444;
+        --grid: #1f2937;
+        --text: #e5e7eb;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: "Segoe UI", "PingFang SC", system-ui, sans-serif;
+        background: radial-gradient(circle at top, #1e293b, var(--bg));
+        color: var(--text);
+      }
+      .game {
+        width: min(92vw, 520px);
+        background: color-mix(in oklab, var(--panel) 90%, black);
+        border: 1px solid #334155;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 10px 35px rgb(0 0 0 / 35%);
+      }
+      .hud {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .title { font-size: 1.1rem; font-weight: 700; }
+      .score { font-weight: 600; }
+      canvas {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        background: linear-gradient(180deg, #0b1023, #0a0f1f);
+        border-radius: 12px;
+        border: 1px solid #334155;
+        display: block;
+      }
+      .controls {
+        margin-top: 12px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-weight: 700;
+        cursor: pointer;
+        background: #2563eb;
+        color: #fff;
+      }
+      .hint {
+        margin-top: 10px;
+        opacity: 0.8;
+        font-size: 0.92rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="game">
+      <div class="hud">
+        <div class="title">🐍 贪吃蛇</div>
+        <div class="score">分数：<span id="score">0</span></div>
+      </div>
+      <canvas id="board" width="400" height="400" aria-label="Snake board"></canvas>
+      <div class="controls">
+        <button id="restart">重新开始</button>
+      </div>
+      <div class="hint">方向键/WASD 控制方向；撞墙或撞到自己会结束。按“重新开始”可再次游戏。</div>
+    </main>
+
+    <script>
+      const board = document.getElementById('board');
+      const ctx = board.getContext('2d');
+      const scoreEl = document.getElementById('score');
+      const restartBtn = document.getElementById('restart');
+
+      const gridCount = 20;
+      const cell = board.width / gridCount;
+      const initialSpeed = 130;
+
+      let snake;
+      let food;
+      let direction;
+      let nextDirection;
+      let timer;
+      let speed;
+      let score;
+      let alive;
+
+      function randomFood() {
+        while (true) {
+          const p = {
+            x: Math.floor(Math.random() * gridCount),
+            y: Math.floor(Math.random() * gridCount),
+          };
+          if (!snake.some((s) => s.x === p.x && s.y === p.y)) return p;
+        }
+      }
+
+      function reset() {
+        snake = [
+          { x: 10, y: 10 },
+          { x: 9, y: 10 },
+          { x: 8, y: 10 },
+        ];
+        direction = { x: 1, y: 0 };
+        nextDirection = { x: 1, y: 0 };
+        score = 0;
+        speed = initialSpeed;
+        alive = true;
+        scoreEl.textContent = score;
+        food = randomFood();
+        clearInterval(timer);
+        timer = setInterval(tick, speed);
+        draw();
+      }
+
+      function tick() {
+        if (!alive) return;
+        direction = nextDirection;
+        const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+
+        const hitWall = head.x < 0 || head.x >= gridCount || head.y < 0 || head.y >= gridCount;
+        const hitSelf = snake.some((part) => part.x === head.x && part.y === head.y);
+        if (hitWall || hitSelf) {
+          alive = false;
+          clearInterval(timer);
+          draw(true);
+          return;
+        }
+
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          score += 10;
+          scoreEl.textContent = score;
+          food = randomFood();
+          if (speed > 80) {
+            speed -= 3;
+            clearInterval(timer);
+            timer = setInterval(tick, speed);
+          }
+        } else {
+          snake.pop();
+        }
+
+        draw();
+      }
+
+      function draw(gameOver = false) {
+        ctx.clearRect(0, 0, board.width, board.height);
+
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(0, 0, board.width, board.height);
+
+        ctx.strokeStyle = '#1f2937';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= gridCount; i++) {
+          const n = i * cell;
+          ctx.beginPath();
+          ctx.moveTo(n, 0);
+          ctx.lineTo(n, board.height);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, n);
+          ctx.lineTo(board.width, n);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(food.x * cell + cell / 2, food.y * cell + cell / 2, cell * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        snake.forEach((part, index) => {
+          ctx.fillStyle = index === 0 ? '#4ade80' : '#22c55e';
+          ctx.fillRect(part.x * cell + 1, part.y * cell + 1, cell - 2, cell - 2);
+        });
+
+        if (gameOver) {
+          ctx.fillStyle = 'rgba(0,0,0,0.6)';
+          ctx.fillRect(0, 0, board.width, board.height);
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 32px sans-serif';
+          ctx.fillText('游戏结束', board.width / 2, board.height / 2 - 10);
+          ctx.font = '20px sans-serif';
+          ctx.fillText(`最终分数：${score}`, board.width / 2, board.height / 2 + 24);
+        }
+      }
+
+      function setDirection(x, y) {
+        if (x === -direction.x && y === -direction.y) return;
+        nextDirection = { x, y };
+      }
+
+      window.addEventListener('keydown', (e) => {
+        const key = e.key.toLowerCase();
+        if (key === 'arrowup' || key === 'w') setDirection(0, -1);
+        if (key === 'arrowdown' || key === 's') setDirection(0, 1);
+        if (key === 'arrowleft' || key === 'a') setDirection(-1, 0);
+        if (key === 'arrowright' || key === 'd') setDirection(1, 0);
+      });
+
+      restartBtn.addEventListener('click', reset);
+      reset();
+    </script>
+  </body>
+</html>
