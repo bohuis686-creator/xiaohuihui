@@ -1,0 +1,48 @@
+name: Tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+      - run: python run_doctor.py --demo --output reports/demo
+      - run: python run_doctor.py --offline --output reports/offline
+  windows-package:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyinstaller==6.11.1
+      - run: python -m PyInstaller --clean --onefile --name AgentConnectionDoctor run_doctor.py
+      - run: .\dist\AgentConnectionDoctor.exe --demo --output reports\exe-demo
+      - run: .\dist\AgentConnectionDoctor.exe --offline --output reports\exe-offline
+      - name: Test packaged network worker on loopback
+        shell: python
+        run: |
+          import json, socket, subprocess
+          with socket.socket() as listener:
+              listener.bind(('127.0.0.1', 0))
+              listener.listen(1)
+              payload = dict(kind='tcp', host='127.0.0.1', port=listener.getsockname()[1], timeout=2)
+              r = subprocess.run(['dist/AgentConnectionDoctor.exe', '--network-worker'], input=json.dumps(payload), capture_output=True, text=True, timeout=10)
+              assert r.returncode == 0, r.stderr
+              assert json.loads(r.stdout) == {'kind': 'tcp_ok'}, r.stdout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgentConnectionDoctor-Windows-x64
+          path: dist/AgentConnectionDoctor.exe
+          retention-days: 30

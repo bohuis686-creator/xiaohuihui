@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-connection-doctor"
+version = "0.1.0"
+description = "Read-only connection diagnostics for Codex CLI. Local reports, no API key required."
+requires-python = ">=3.11"
+license = {text = "MIT"}
+readme = "README.en.md"
+authors = [{name = "bohuis686-creator"}]
+dependencies = []
+
+[project.scripts]
+agent-doctor = "agent_doctor.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agent_doctor*"]

@@ -1,0 +1,23 @@
+name: 诊断反馈 / Diagnostic feedback
+description: 报告误诊、漏诊或运行问题。不要上传密钥、原始日志或登录文件。
+title: '[Feedback] '
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境 / Environment
+      description: 系统、Python 版本、Codex 版本、Doctor 版本。不要填写用户名或完整路径。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 现象与诊断结果 / What happened?
+      description: 描述实际故障，粘贴报告中的检查代码（例如 proxy.port_failed）。分享报告前检查内容。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果 / Expected result
+      description: 已知原因或手动检查结果是什么？

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="580" viewBox="0 0 1100 580" role="img" aria-labelledby="title desc">
+  <title id="title">Agent Connection Doctor — simulated report</title>
+  <desc id="desc">Example only: a proxy port cannot be reached. Local reports, read-only checks, no API key required.</desc>
+  <rect width="1100" height="580" rx="20" fill="#0b1220"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="52" y="60" fill="#63e3b0" font-size="14" letter-spacing="3">AGENT CONNECTION DOCTOR</text>
+    <text x="52" y="126" fill="#edf4ff" font-size="44" font-weight="700">Connection failed. Find the next step.</text>
+    <text x="52" y="169" fill="#aabbd1" font-size="21">Codex CLI · Local diagnostics · No API key required</text>
+    <rect x="52" y="203" width="996" height="43" rx="8" fill="#382a17"/>
+    <text x="72" y="231" fill="#ffdb9c" font-size="16">SIMULATED EXAMPLE — not a real device scan</text>
+    <rect x="52" y="268" width="996" height="143" rx="12" fill="#121e30" stroke="#26354a"/>
+    <rect x="76" y="289" width="88" height="27" rx="13" fill="#382a17"/>
+    <text x="92" y="308" fill="#ffcc76" font-size="13" font-weight="700">CHECK</text>
+    <text x="184" y="309" fill="#edf4ff" font-size="23" font-weight="600">Configured proxy port is unreachable</text>
+    <text x="76" y="348" fill="#aabbd1" font-size="18">HTTPS_PROXY → loopback:7890 · TCP connection did not complete.</text>
+    <text x="76" y="385" fill="#63e3b0" font-size="17">NEXT: confirm the proxy is running and check its listening port.</text>
+    <rect x="52" y="431" width="996" height="64" rx="12" fill="#121e30" stroke="#26354a"/>
+    <text x="76" y="471" fill="#aabbd1" font-size="18">Evidence first. No automatic fixes. No raw config or log exports.</text>
+    <text x="52" y="544" fill="#8197b3" font-size="15">Open source / MIT                                               v0.1.0 · Early release · Windows first</text>
+  </g>
+</svg>
